@@ -1,0 +1,156 @@
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap");
+
+$blue: #38bdf8;
+$violet: #a78bfa;
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+h1,
+h2,
+.logo,
+.intro {
+  font-family: "Unbounded", sans-serif;
+}
+h1 {
+  font-size: clamp(34px, 5.2vw, 72px);
+}
+h2 {
+  font-size: clamp(28px, 4vw, 48px);
+}
+.section {
+  padding-block: clamp(56px, 9vw, 130px);
+}
+
+// Ачылыш көшөгөсү
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #050816;
+  font-size: 9vw;
+  font-weight: 800;
+  pointer-events: none;
+  animation: curtain 1.6s $ease forwards;
+}
+
+h1 {
+  animation: rise 1.2s 1s $ease both;
+}
+.sphere {
+  translate: calc(var(--mx, 0) * 50px) calc(var(--my, 0) * 50px);
+}
+.orbit {
+  translate: calc(var(--mx, 0) * -35px) calc(var(--my, 0) * -35px);
+}
+
+// Чычканды ээрчиген шакек
+.ring {
+  position: fixed;
+  top: -18px;
+  left: -18px;
+  z-index: 998;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid $blue;
+  pointer-events: none;
+  translate: -100px -100px;
+  transition:
+    translate 0.15s ease-out,
+    scale 0.3s $ease;
+  &.big {
+    scale: 1.7;
+    background: rgba($blue, 0.12);
+  }
+}
+
+.spark {
+  position: fixed;
+  z-index: 999;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $violet;
+  pointer-events: none;
+}
+
+// Сүрөттөр кесилбейт
+.project-image {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.project-image img,
+.project-image video {
+  object-fit: contain;
+}
+.about-mark img {
+  object-position: center top;
+}
+
+// Биринчи долбоор чоң көрүнөт
+@media (min-width: 901px) {
+  .projects-grid {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .projects-grid > :first-child {
+    grid-row: span 2;
+  }
+  .projects-grid > :first-child .project-image {
+    aspect-ratio: 4 / 3;
+  }
+  .projects-grid > :first-child h3 {
+    font-size: 34px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .heading-line {
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .ring {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+  h1 {
+    animation: none;
+  }
+}
+
+@keyframes curtain {
+  0%,
+  55% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+@keyframes rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+    translate: 0 60px;
+  }
+  to {
+    clip-path: inset(-20%);
+    translate: 0 0;
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 220px;
+  }
+}

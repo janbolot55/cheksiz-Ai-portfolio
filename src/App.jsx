@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -22,7 +22,8 @@ import {
 } from "lucide-react";
 
 import "./App.css";
-import img from "./../public/img/jan.jpg"
+import "./wow.scss";
+import Premium from "./Premium";
 
 const projects = [
   {
@@ -33,10 +34,9 @@ const projects = [
       "Современная образовательная IT-платформа с каталогом курсов, информацией о преподавателях и формой записи.",
     image: "/img/image.png",
     video: "",
-    tech: ["Lovable", "AI", "Web Development"],
-    github: "",
-    demo: "https://cheksyz-ai-course-compass.lovable.app/",
     color: "blue",
+    tech: ["Lovable", "AI", "Web Development"],
+    demo: "https://cheksyz-ai-course-compass.lovable.app/",
   },
   {
     number: "02",
@@ -46,10 +46,9 @@ const projects = [
       "Создание уникальных изображений, обработка фотографий и разработка визуальных концепций.",
     image: "/img/ai img.jpg",
     video: "",
-    tech: ["AI", "Photo", "Prompt Engineering"],
-    github: "",
-    demo: "",
     color: "purple",
+    tech: ["AI", "Photo", "Prompt Engineering"],
+    demo: "",
   },
   {
     number: "03",
@@ -58,45 +57,44 @@ const projects = [
     description: "Создание креативных видеороликов с помощью нейросетей.",
     image: "/img/video.png",
     video: "/video/video.mp4",
-    tech: ["AI Video", "Creative", "Animation"],
-    github: "",
-    demo: "",
     color: "pink",
+    tech: ["AI Video", "Creative", "Animation"],
+    demo: "",
   },
 ];
 
 const skills = [
-  { icon: Brain, title: "Промпт-инжиниринг" },
-  { icon: Image, title: "AI-изображения" },
-  { icon: Video, title: "AI-видео" },
-  { icon: Globe, title: "Создание сайтов" },
-  { icon: Bot, title: "AI-ассистенты" },
-  { icon: Layers, title: "Автоматизация" },
+  [Brain, "Промпт-инжиниринг"],
+  [Image, "AI-изображения"],
+  [Video, "AI-видео"],
+  [Globe, "Создание сайтов"],
+  [Bot, "AI-ассистенты"],
+  [Layers, "Автоматизация"],
 ];
 
 const services = [
-  {
-    icon: Code2,
-    title: "Разработка сайтов",
-    text: "Современный адаптивный сайт для бизнеса или личного бренда.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI-контент",
-    text: "Креативные изображения и визуальные материалы для социальных сетей.",
-  },
-  {
-    icon: Bot,
-    title: "AI-автоматизация",
-    text: "Помощь в использовании нейросетей для рабочих задач.",
-  },
+  [
+    Code2,
+    "Разработка сайтов",
+    "Современный адаптивный сайт для бизнеса или личного бренда.",
+  ],
+  [
+    Sparkles,
+    "AI-контент",
+    "Креативные изображения и визуальные материалы для социальных сетей.",
+  ],
+  [
+    Bot,
+    "AI-автоматизация",
+    "Помощь в использовании нейросетей для рабочих задач.",
+  ],
 ];
 
 const steps = [
-  { icon: MessageCircle, title: "Обсуждение" },
-  { icon: Lightbulb, title: "Идея и план" },
-  { icon: Code2, title: "Разработка" },
-  { icon: Rocket, title: "Готовый результат" },
+  [MessageCircle, "Обсуждение"],
+  [Lightbulb, "Идея и план"],
+  [Code2, "Разработка"],
+  [Rocket, "Готовый результат"],
 ];
 
 const nav = [
@@ -107,14 +105,48 @@ const nav = [
   ["Контакты", "contact"],
 ];
 
-function Reveal({ children, className = "" }) {
+function Reveal({ children, delay = 0 }) {
   return (
     <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6 }}
+      initial={{ opacity: 0, y: 45, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.7, delay, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function TiltCard({ children, className = "" }) {
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(x, { stiffness: 180, damping: 20 });
+  const rotateY = useSpring(y, { stiffness: 180, damping: 20 });
+
+  const handleMove = (e) => {
+    if (e.pointerType === "touch") return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    x.set((0.5 - py) * 10);
+    y.set((px - 0.5) * 10);
+    ref.current.style.setProperty("--mouse-x", `${px * 100}%`);
+    ref.current.style.setProperty("--mouse-y", `${py * 100}%`);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      className={`tilt-card ${className}`}
+      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+      onPointerMove={handleMove}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+      whileTap={{ scale: 0.98 }}
     >
       {children}
     </motion.div>
@@ -123,29 +155,37 @@ function Reveal({ children, className = "" }) {
 
 function Heading({ number, label, title }) {
   return (
-    <div className="section-heading">
-      <span className="eyebrow">
-        {number} / {label}
-      </span>
-      <h2>{title}</h2>
+    <Reveal>
+      <div className="section-heading">
+        <span className="eyebrow">
+          {number} / {label}
+        </span>
+        <h2>{title}</h2>
+        <div className="heading-line" />
+      </div>
+    </Reveal>
+  );
+}
+
+function Tech({ items }) {
+  return (
+    <div className="project-tech">
+      {items.map((item) => (
+        <span key={item}>{item}</span>
+      ))}
     </div>
   );
 }
 
 function ProjectModal({ project, onClose }) {
   const dialogRef = useRef(null);
-  const closeRef = useRef(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     const previousFocus = document.activeElement;
-
-    dialog.showModal();
-    closeRef.current?.focus();
-
     const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
     document.body.style.overflow = "hidden";
-
     return () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
@@ -157,112 +197,111 @@ function ProjectModal({ project, onClose }) {
     <dialog
       ref={dialogRef}
       className="project-modal"
-      aria-labelledby="project-modal-title"
-      onCancel={(event) => {
-        event.preventDefault();
+      aria-labelledby="modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="modal-content">
-        <button
-          ref={closeRef}
-          type="button"
-          className="modal-close"
-          onClick={onClose}
-          aria-label="Закрыть проект"
-        >
+        <button className="modal-close" onClick={onClose} aria-label="Закрыть">
           <X size={22} />
         </button>
-
         <span className="tag">{project.category}</span>
-
-        <h2 id="project-modal-title">{project.title}</h2>
-
-        <img
-          className="modal-image"
-          src={project.image}
-          alt={`Скриншот ${project.title}`}
-        />
-
-        <p>{project.description}</p>
-
-        <div className="project-tech">
-          {project.tech.map((item) => (
-            <span key={item}>{item}</span>
-          ))}
-        </div>
-
-        {project.video && (
-          <div className="video-section">
-            <h3>Демонстрация проекта</h3>
-
-            <video
-              className="project-video"
-              src={project.video}
-              poster={project.image}
-              controls
-              playsInline
-              preload="none"
-            >
-              Ваш браузер не поддерживает видео.
-            </video>
-          </div>
+        <h2 id="modal-title">{project.title}</h2>
+        {project.video ? (
+          <video
+            className="project-video"
+            src={project.video}
+            poster={project.image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+          />
+        ) : (
+          <img
+            className="modal-image"
+            src={project.image}
+            alt={project.title}
+          />
         )}
-
-        <div className="actions">
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn primary"
-            >
-              GitHub <ArrowUpRight size={18} />
-            </a>
-          )}
-
-          {project.demo && (
-            <a
-              href={project.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn secondary"
-            >
-              Live Demo <ArrowUpRight size={18} />
-            </a>
-          )}
-        </div>
+        <p>{project.description}</p>
+        <Tech items={project.tech} />
+        {project.demo && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn primary"
+          >
+            Live Demo <ArrowUpRight size={18} />
+          </a>
+        )}
       </div>
     </dialog>
   );
 }
 
 function App() {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [active, setActive] = useState("home");
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const scroll = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(total > 0 ? window.scrollY / total : 0);
+    };
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-25% 0px -55% 0px" },
+    );
+    document
+      .querySelectorAll("main section[id]")
+      .forEach((s) => observer.observe(s));
+    window.addEventListener("scroll", scroll, { passive: true });
+    scroll();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", scroll);
+    };
+  }, []);
 
   return (
     <>
-      <div className="ambient" />
+      <Premium />
+
+      <div className="ambient" aria-hidden="true">
+        <div className="ambient-grid" />
+        <div className="blob blob-one" />
+        <div className="blob blob-two" />
+        <div className="blob blob-three" />
+      </div>
+      <div
+        className="scroll-progress"
+        style={{ width: `${progress * 100}%` }}
+      />
 
       <header className="header">
         <div className="container nav">
           <a href="#home" className="logo">
             JD<span>.</span>
           </a>
-
-          <nav>
+          <nav aria-label="Основная навигация">
             {nav.map(([name, id]) => (
-              <a key={id} href={`#${id}`}>
+              <a
+                key={id}
+                href={`#${id}`}
+                className={active === id ? "active" : ""}
+              >
                 {name}
               </a>
             ))}
           </nav>
-
           <a href="#contact" className="nav-contact">
             Связаться <ArrowUpRight size={16} />
           </a>
@@ -270,51 +309,37 @@ function App() {
       </header>
 
       <main>
-        {/* HERO */}
-
         <section id="home" className="hero container">
-          <motion.div
-            className="hero-content"
-            initial={{ opacity: 0, x: -35 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+          <div className="hero-content">
             <div className="status">
-              <span className="status-dot" />
-              Открыт к сотрудничеству
+              <span className="status-dot" /> Открыт к сотрудничеству
             </div>
-
             <p className="eyebrow">AI CREATOR / WEB DEVELOPER</p>
-
             <h1>
-              Жанболот
-              <span className="gradient">Дырылдаев</span>
+              Жанболот<span className="gradient">Дырылдаев</span>
             </h1>
-
             <p className="hero-description">
               Создаю современные цифровые продукты, объединяя искусственный
               интеллект, программирование и креативность.
             </p>
-
             <div className="actions">
               <a href="#projects" className="btn primary">
                 Мои работы <ArrowDown size={19} />
               </a>
-
               <a href="#contact" className="btn secondary">
                 Связаться <ArrowUpRight size={19} />
               </a>
             </div>
-          </motion.div>
+          </div>
 
           <div className="hero-art" aria-hidden="true">
             <div className="orbit orbit-one" />
             <div className="orbit orbit-two" />
-
+            <div className="orbit orbit-three" />
             <div className="sphere">
               <div className="sphere-inner" />
+              <div className="sphere-shine" />
             </div>
-
             <div className="art-label">
               <Zap size={15} /> AI SYSTEM
             </div>
@@ -325,163 +350,131 @@ function App() {
           </a>
         </section>
 
-        {/* PROJECTS */}
-
         <section id="projects" className="section container">
-          <Reveal>
-            <Heading number="01" label="PORTFOLIO" title="Мои работы" />
-          </Reveal>
-
+          <Heading number="01" label="PORTFOLIO" title="Мои работы" />
           <div className="projects-grid">
-            {projects.map((project) => (
-              <Reveal key={project.number}>
-                <article className="project-card">
+            {projects.map((project, i) => (
+              <Reveal key={project.number} delay={i * 0.1}>
+                <TiltCard className="project-card">
                   <button
                     type="button"
                     className="project-open"
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => setSelected(project)}
                   >
                     <div className={`project-image ${project.color}`}>
-                      <img src={project.image} alt={project.title} />
-
+                      {project.video ? (
+                        <video
+                          src={project.video}
+                          poster={project.image}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="auto"
+                        />
+                      ) : (
+                        <img src={project.image} alt={project.title} />
+                      )}
                       <span className="project-number">{project.number}</span>
+                      <span className="image-arrow">
+                        <ArrowUpRight size={22} />
+                      </span>
                     </div>
-
                     <div className="project-body">
                       <span className="tag">{project.category}</span>
-
                       <h3>{project.title}</h3>
-
                       <p>{project.description}</p>
-
-                      <div className="project-tech">
-                        {project.tech.map((item) => (
-                          <span key={item}>{item}</span>
-                        ))}
-                      </div>
-
+                      <Tech items={project.tech} />
                       <span className="project-link">
-                        Смотреть проект
-                        <ArrowUpRight size={18} />
+                        Смотреть проект <ArrowUpRight size={18} />
                       </span>
                     </div>
                   </button>
-                </article>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
         </section>
 
-        {/* SKILLS */}
-
         <section id="skills" className="section container">
-          <Reveal>
-            <Heading number="02" label="SKILLS" title="Чему я научился" />
-          </Reveal>
-
+          <Heading number="02" label="SKILLS" title="Чему я научился" />
           <div className="skills-grid">
-            {skills.map(({ icon: Icon, title }) => (
-              <Reveal key={title}>
-                <div className="skill-card">
+            {skills.map(([Icon, title], i) => (
+              <Reveal key={title} delay={i * 0.05}>
+                <TiltCard className="skill-card">
                   <div className="icon-box">
                     <Icon size={25} />
                   </div>
-
                   <h3>{title}</h3>
-
                   <CheckCircle2 className="check" size={17} />
-                </div>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
         </section>
 
-        {/* ABOUT */}
-
         <section id="about" className="section container">
+          <Heading number="03" label="ABOUT" title="Обо мне" />
           <Reveal>
-            <Heading number="03" label="ABOUT" title="Обо мне" />
-
-            <div className="about-card">
+            <TiltCard className="about-card">
               <div className="about-mark">
-                <img src={img} alt="фото" />
+                <img src="/img/jan.jpg" alt="Жанболот Дырылдаев" />
               </div>
-
               <div>
                 <h3>Привет! Я Жанболот.</h3>
-
                 <p>
                   Я начинающий Full Stack Developer и AI Creator. Увлекаюсь
                   программированием, современными технологиями и созданием
                   цифровых продуктов.
                 </p>
-
                 <p>
                   На курс Cheksiz AI я пришёл, чтобы научиться эффективнее
                   использовать искусственный интеллект в разработке и творческих
                   проектах.
                 </p>
               </div>
-            </div>
+            </TiltCard>
           </Reveal>
         </section>
 
-        {/* SERVICES */}
-
         <section id="services" className="section container">
-          <Reveal>
-            <Heading number="04" label="SERVICES" title="Чем я могу помочь" />
-          </Reveal>
-
+          <Heading number="04" label="SERVICES" title="Чем я могу помочь" />
           <div className="services-grid">
-            {services.map(({ icon: Icon, title, text }) => (
-              <Reveal key={title}>
-                <article className="service-card">
+            {services.map(([Icon, title, text], i) => (
+              <Reveal key={title} delay={i * 0.1}>
+                <TiltCard className="service-card">
                   <div className="icon-box">
                     <Icon size={28} />
                   </div>
-
                   <h3>{title}</h3>
                   <p>{text}</p>
-                </article>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
         </section>
-
-        {/* PROCESS */}
 
         <section id="process" className="section container">
-          <Reveal>
-            <Heading number="05" label="WORKFLOW" title="Как я работаю" />
-          </Reveal>
-
+          <Heading number="05" label="WORKFLOW" title="Как я работаю" />
           <div className="steps-grid">
-            {steps.map(({ icon: Icon, title }, i) => (
-              <Reveal key={title}>
-                <div className="step-card">
+            {steps.map(([Icon, title], i) => (
+              <Reveal key={title} delay={i * 0.08}>
+                <TiltCard className="step-card">
                   <span className="step-number">0{i + 1}</span>
-
-                  <Icon size={25} />
-
+                  <Icon size={27} />
                   <h3>{title}</h3>
-                </div>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
         </section>
-
-        {/* CONTACT */}
 
         <section id="contact" className="section container">
           <Reveal>
             <div className="contact-card">
               <span className="eyebrow">06 / CONTACT</span>
-
               <h2>Давайте создадим что-то вместе</h2>
-
               <p>Есть идея или проект? Напишите мне, и мы обсудим детали.</p>
-
               <div className="actions">
                 <a
                   href="https://t.me/janbolotduruldaev"
@@ -491,7 +484,6 @@ function App() {
                 >
                   <Send size={18} /> Telegram
                 </a>
-
                 <a
                   href="mailto:janbolot431@gmail.com"
                   className="btn secondary"
@@ -509,18 +501,13 @@ function App() {
           <a href="#home" className="logo">
             JD<span>.</span>
           </a>
-
           <p>© 2026 Жанболот Дырылдаев</p>
-
           <a href="#home">Наверх ↑</a>
         </div>
       </footer>
 
-      {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+      {selected && (
+        <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}
     </>
   );
